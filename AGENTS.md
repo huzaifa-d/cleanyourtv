@@ -6,6 +6,15 @@ this file repeats their rules in the form an agent needs, and links to them for 
 
 ## First: which job are you doing?
 
+### Cherry Launcher fork
+
+Cherry Launcher lives in `native-aurora`, separately from the upstream `launcher`.
+For Cherry development or updates, first read [native-aurora/AGENTS.md](native-aurora/AGENTS.md)
+and [native-aurora/README.md](native-aurora/README.md). The upstream launcher-specific
+architecture, feature restrictions, build commands and APK size gate below describe
+`launcher`, not Cherry's existing standalone implementation. Shared TV safety and
+privacy rules still apply; this distinction does not authorize new exceptions.
+
 | You were asked to | Do this |
 |---|---|
 | Clean up a TV: debloat it, install the launcher, push a theme | Read [PROMPT.md](PROMPT.md) and follow it exactly, on the real TV. Use the tools in `tools/` and the launcher in `launcher/` rather than writing new ones; the only file you need to change is `launcher/app/src/main/res/values/config.xml`, or a theme's `config.json`, for this TV. Do not edit the repo's docs, tests or other code, and do not open issues or pull requests unless the person asks you to. |

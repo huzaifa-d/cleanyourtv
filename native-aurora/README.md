@@ -6,6 +6,7 @@ Imported from the native Aurora implementation in `huzaifa-d/GTvLauncher`;
 there is no Flutter project or runtime in this module.
 See `UPSTREAM.txt`, `THIRD_PARTY_NOTICES.txt` and this module's GPLv3 `LICENSE`.
 The original CleanYourTV launcher, tools and root MIT licence are unchanged.
+Contributor and Copilot guidance is in [AGENTS.md](AGENTS.md).
 
 | Item | Value |
 | --- | --- |
@@ -14,7 +15,6 @@ The original CleanYourTV launcher, tools and root MIT licence are unchanged.
 | Activity | `com.gathin.tvhome.AuroraActivity` |
 | Minimum Android | 8.0 / API 26 |
 | Version | 1.16 / code 17 |
-| Local checkout | `A:\Repos\CleanYourTV.CherryBlossom` |
 | Fork / branch | `huzaifa-d/cleanyourtv` / `Cherry-Blossom` |
 
 It installs alongside Neons and CleanYourTV. It does not choose default Home,
@@ -29,13 +29,19 @@ after you enable it in the TV's Accessibility settings.
 
 ## Build
 
-Requires JDK 17+ (the local build uses Android Studio's JDK 21), Android SDK 34 and
+Requires JDK 17+ (also built with Microsoft OpenJDK 21), Android SDK 34 and
 build-tools 34.0.0. The independent wrapper uses Gradle 8.9 / AGP 8.5.2.
 
+Run from the repository root. Discover the installed JDK and SDK rather than
+copying another workstation's paths. Set `JAVA_HOME` to the JDK root and
+`ANDROID_HOME` to the SDK root (containing `platforms` and `build-tools`), or
+use an existing local SDK configuration. Keep machine-specific paths out of
+tracked configuration.
+
 ```powershell
-Set-Location 'A:\Repos\CleanYourTV.CherryBlossom'
-$env:JAVA_HOME='C:\Program Files\Android\Android Studio\jbr'
-$env:ANDROID_HOME='A:\Android'
+Get-Command java
+$env:JAVA_HOME
+$env:ANDROID_HOME
 .\native-aurora\gradlew.bat -p .\native-aurora --console=plain `
   :app:testDebugUnitTest :app:lintRelease :app:assembleRelease `
   :app:assembleDebugAndroidTest
@@ -155,10 +161,16 @@ Select an already authorised device from `adb devices -l`. Replace
 discover/connect to network TVs or change device authorisation.
 
 ```powershell
-$adb='A:\Android\platform-tools\adb.exe'
+$adb=(Get-Command adb -ErrorAction Stop).Source
 $serial='SELECTED_TV_SERIAL'
 & $adb -s $serial install -r `
-  'A:\Repos\CleanYourTV.CherryBlossom\native-aurora\app\build\outputs\apk\release\app-release.apk'
+  '.\native-aurora\app\build\outputs\apk\release\app-release.apk'
+```
+
+Installing does not require opening Cherry. If launching it is also authorized
+and will not interrupt playback:
+
+```powershell
 & $adb -s $serial shell am start -n `
   'com.huzaifa.cherry.launcher/com.gathin.tvhome.AuroraActivity'
 ```
