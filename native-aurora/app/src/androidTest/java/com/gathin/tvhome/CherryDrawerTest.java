@@ -90,7 +90,7 @@ public class CherryDrawerTest {
                 onView(withText(title)).check(matches(isDisplayed()));
             onView(withText(R.string.background)).check(matches(hasFocus()));
             for (int title : new int[] {R.string.background, R.string.drawer_ram,
-                    R.string.screensaver, R.string.inputs, R.string.bluetooth,
+                    R.string.screensaver, R.string.all_apps, R.string.bluetooth,
                     R.string.accessibility, R.string.app_management,
                     R.string.home_button_setup, R.string.google_home, R.string.standby_skip_today}) {
                 onView(withText(title)).check((view, error) -> {
@@ -151,7 +151,7 @@ public class CherryDrawerTest {
         }
     }
 
-    @Test public void compactControlsReplaceAboutWithGoogleHome() {
+    @Test public void compactControlsKeepHeightAndReplaceInputsWithAllApps() {
         try (ActivityScenario<AuroraActivity> scene = ActivityScenario.launch(AuroraActivity.class)) {
             menu();
             onView(withId(R.id.ram_switch)).check((view, error) -> {
@@ -161,26 +161,84 @@ public class CherryDrawerTest {
                 float scale = Math.min(metrics.widthPixels / 960f, metrics.heightPixels / 540f);
                 int occupiedWidth = toggle.getCompoundPaddingRight() - toggle.getPaddingRight()
                         - toggle.getSwitchPadding();
-                assertEquals("The pill must be shortened horizontally",
-                        Math.round(20 * scale), occupiedWidth);
-                assertEquals("Shortening the pill must not make it flatter",
+                assertEquals("The pill must include horizontal insets for its circular thumb",
+                        Math.round(24 * scale), occupiedWidth);
+                assertEquals("Horizontal insets must not change the pill height",
                         Math.round(14 * scale), toggle.getTrackDrawable().getBounds().height());
                 android.graphics.Rect thumb = inkBounds(toggle.getThumbDrawable());
                 assertTrue("Actual thumb must remain a compact circle, not stretch to track height",
                         thumb.width() > 0 && thumb.width() == thumb.height()
                                 && thumb.height() <= Math.round(10 * scale));
             });
-            onView(withText(R.string.inputs)).check((view, error) -> {
-                if (error != null) throw error;
-                android.graphics.drawable.Drawable icon = ((android.widget.TextView) view)
-                        .getCompoundDrawablesRelative()[0];
-                int size = icon.getBounds().width();
-                android.graphics.Rect ink = inkBounds(icon);
-                assertTrue("HDMI connector must be narrower than the old input-arrow icon",
-                        ink.width() > 0 && ink.width() <= Math.round(size * 16f / 24));
-            });
+            onView(withText(R.string.inputs)).check(doesNotExist());
+            onView(withId(R.id.all_apps)).check(matches(withText(R.string.all_apps)))
+                    .check(matches(isDisplayed()));
             onView(withText(R.string.about)).check(doesNotExist());
             onView(withText(R.string.google_home)).check(matches(isDisplayed()));
+        }
+    }
+
+    @Test public void compactThumbHasInsetAtBothEndsInBothLayoutDirections() {
+        try (ActivityScenario<AuroraActivity> scene = ActivityScenario.launch(AuroraActivity.class)) {
+            menu();
+            for (int id : new int[] {R.id.ram_switch, R.id.standby_skip_today}) {
+                onView(withId(id)).check((view, error) -> {
+                    if (error != null) throw error;
+                    android.widget.Switch toggle = (android.widget.Switch) view;
+                    toggle.setOnCheckedChangeListener(null);
+                    Bitmap image = Bitmap.createBitmap(view.getWidth(), view.getHeight(),
+                            Bitmap.Config.ARGB_8888);
+                    try {
+                        for (int direction : new int[] {View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL}) {
+                            toggle.setLayoutDirection(direction);
+                            toggle.measure(View.MeasureSpec.makeMeasureSpec(view.getWidth(), View.MeasureSpec.EXACTLY),
+                                    View.MeasureSpec.makeMeasureSpec(view.getHeight(), View.MeasureSpec.EXACTLY));
+                            toggle.layout(view.getLeft(), view.getTop(), view.getRight(), view.getBottom());
+                            for (boolean checked : new boolean[] {false, true}) {
+                                toggle.setChecked(checked);
+                                toggle.jumpDrawablesToCurrentState();
+                                toggle.draw(new Canvas(image));
+                                android.graphics.Rect thumb = inkBounds(toggle.getThumbDrawable());
+                                android.graphics.Rect bounds = toggle.getThumbDrawable().getBounds();
+                                thumb.offset(bounds.left, bounds.top);
+                                android.graphics.Rect track = toggle.getTrackDrawable().getBounds();
+                                android.graphics.Rect padding = new android.graphics.Rect();
+                                assertTrue(toggle.getTrackDrawable().getPadding(padding));
+                                assertTrue("Thumb must have breathing room at the left endpoint",
+                                        thumb.left - track.left >= padding.left);
+                                assertTrue("Thumb must have breathing room at the right endpoint",
+                                        track.right - thumb.right >= padding.right);
+                                assertTrue("Thumb must also remain inside the pill vertically",
+                                        thumb.top > track.top && thumb.bottom < track.bottom);
+                            }
+                        }
+                    } finally { image.recycle(); }
+                });
+            }
+        }
+    }
+
+    @Test public void allAppsReplacesInputsAndBackRestoresItsDrawerTileWithoutLeakingPanels() {
+        try (ActivityScenario<AuroraActivity> scene = ActivityScenario.launch(AuroraActivity.class)) {
+            menu();
+            onView(withText(R.string.background)).perform(pressKey(KeyEvent.KEYCODE_DPAD_DOWN));
+            onView(withId(R.id.standby_skip_today)).perform(pressKey(KeyEvent.KEYCODE_DPAD_DOWN));
+            onView(withId(R.id.all_apps)).check(matches(hasFocus()));
+            for (int i = 0; i < 3; i++) {
+                onView(withId(R.id.all_apps)).perform(pressKey(KeyEvent.KEYCODE_DPAD_CENTER));
+                onView(withId(R.id.app_grid)).check(matches(isDisplayed()));
+                scene.onActivity(activity -> assertEquals(2, owners(activity)));
+                pressBack();
+                onView(withId(R.id.all_apps)).check(matches(hasFocus()));
+                scene.onActivity(activity -> assertEquals(1, owners(activity)));
+            }
+            onView(withId(R.id.all_apps)).perform(pressKey(KeyEvent.KEYCODE_DPAD_RIGHT));
+            onView(withText(R.string.bluetooth)).check(matches(hasFocus()));
+            pressBack();
+            scene.onActivity(activity -> {
+                assertEquals(0, owners(activity));
+                assertTrue(activity.findViewById(R.id.quick_settings).hasFocus());
+            });
         }
     }
 

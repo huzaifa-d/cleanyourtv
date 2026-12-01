@@ -4,6 +4,14 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 public class BrandShortcutTest {
+    @Test public void rightmostHomeShortcutTargetsNordVpn() {
+        HomeNavigation navigation = new HomeNavigation();
+        int target = navigation.move(HomeNavigation.Direction.LEFT);
+        BrandShortcut shortcut = BrandShortcut.values()[target];
+        assertEquals("NordVPN", shortcut.label);
+        assertArrayEquals(new String[] {"com.nordvpn.android"}, shortcut.packages);
+    }
+
     @Test public void prefersCustomPrimeBeforeStockFallbacks() {
         assertArrayEquals(new String[] {
                 "com.amazon.amazonvideo.livingroom.mod",

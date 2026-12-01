@@ -23,7 +23,7 @@ import java.util.function.IntConsumer;
 
 final class AuroraHomeView extends FrameLayout {
     static final int[] TILE_IDS = {
-        R.id.netflix, R.id.prime, R.id.youtube, R.id.disney, R.id.hotstar, R.id.apple_tv, R.id.all_apps
+        R.id.netflix, R.id.prime, R.id.youtube, R.id.disney, R.id.hotstar, R.id.apple_tv, R.id.nord_vpn
     };
     private final FrameLayout composition;
     private final BlossomTile[] tiles = new BlossomTile[BrandShortcut.values().length];
@@ -227,7 +227,7 @@ final class AuroraHomeView extends FrameLayout {
             int index = brand.ordinal();
             BlossomTile tile = tiles[index];
             ImageView mark = tile.mark;
-            if (brand == BrandShortcut.ALL) {
+            if (brand == BrandShortcut.NORDVPN) {
                 ((OutputResolutionIconView) mark).setOutputScale(scale * BlossomTile.MAX_FOCUS_SCALE);
             } else {
                 int width = (int) Math.ceil(mark.getLayoutParams().width * BlossomTile.MAX_FOCUS_SCALE * scale);

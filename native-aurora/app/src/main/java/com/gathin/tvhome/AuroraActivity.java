@@ -128,7 +128,7 @@ public final class AuroraActivity extends Activity {
         }, memoryWorker, task -> main.post(task), reading -> home.setMemoryText(reading == null
                 ? getString(R.string.memory_unavailable) : reading.display()));
         settings = new AuroraSettingsDialog(this, preferences, files, this::beginPanel, this::reconcile,
-                sounds::attach);
+                sounds::attach, this::showAllApps);
         setContentView(root);
         sounds.attach(getWindow().getDecorView());
         home.applyFocus(navigation.target());
@@ -169,15 +169,6 @@ public final class AuroraActivity extends Activity {
             settings.show(() -> { if (!destroyed) home.applyFocus(HomeNavigation.QUICK_SETTINGS); });
             return;
         }
-        if (target == BrandShortcut.ALL.ordinal()) {
-            if (library.isShowing()) return;
-            Runnable dismissed = beginPanel();
-            library.show(home, () -> {
-                dismissed.run();
-                if (!destroyed) home.applyFocus(BrandShortcut.ALL.ordinal());
-            });
-            return;
-        }
         if (launching) return;
         BrandShortcut brand = BrandShortcut.values()[target];
         for (String pkg : brand.packages) {
@@ -196,6 +187,14 @@ public final class AuroraActivity extends Activity {
             }
         }
         Toast.makeText(this, getString(R.string.not_installed, brand.label), Toast.LENGTH_SHORT).show();
+    }
+    private void showAllApps(Runnable dismissed) {
+        if (library.isShowing()) return;
+        Runnable release = beginPanel();
+        library.show(home, () -> {
+            release.run();
+            if (!destroyed) dismissed.run();
+        });
     }
     private boolean interactive() {
         PowerManager power = getSystemService(PowerManager.class);

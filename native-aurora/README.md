@@ -146,11 +146,14 @@ launches always follow automatic weather.
 ### Cherry drawer
 
 The Home cog / Menu opens a rounded, Cherry-plum drawer on the right, with a dimmed
-Home behind it. Background, Inputs and Home button setup stay inside the drawer;
+Home behind it. Background, All Apps and Home button setup stay inside the drawer;
 Back returns to the originating tile, then closes the
 main drawer. Show RAM defaults off and remains a persisted toggle. The date/clock header has
 icon-only System settings and Google TV profile buttons, without a footer.
-The Show RAM pill is 20x14 logical pixels, with its original height retained.
+The Show RAM and Skip standby today pills are 24x14 logical pixels, with a
+10-pixel circular thumb and two-pixel horizontal insets at both ends.
+All Apps occupies row 3, column 1, replacing HDMI / Inputs. Back from All Apps
+returns to that tile without closing the drawer.
 
 "Created with ❤️ for Maahi" appears faintly at the bottom-left of Home after ten
 cumulative visible seconds per launcher start. Panels, other apps and screen-off
@@ -279,7 +282,7 @@ layout, focus navigation and actions are unchanged.
 | --- | --- |
 | Cold launch | No visible selection |
 | Right / Down from idle | Netflix |
-| Left from idle | All Apps |
+| Left from idle | NordVPN |
 | Up from upper row / idle | Cherry settings cog |
 | Up / Down between rows | Nearest mapped blossom |
 | Left / Right in row | Adjacent shortcut; no wrapping |
@@ -287,16 +290,20 @@ layout, focus navigation and actions are unchanged.
 | Left / Right / Up on cog | Keep focus on cog |
 | Down from cog | Last row item, initially Netflix |
 | OK on cog | Open Cherry's custom wine-red settings drawer |
-| OK | Open shortcut, All Apps or Cherry settings |
+| OK | Open shortcut or Cherry settings |
+| All Apps in Cherry settings | Open the app library; Back returns to its drawer tile |
 | Menu on Home | Cherry settings drawer |
 | Back in panel | Close that panel |
 | Back on Home | Clear selection |
 
 The staggered upper row is Netflix, Prime, YouTube and Disney+; the lower row is
-Apple TV, JioHotstar and All Apps. Down maps the four upper shortcuts to
-Apple TV, Apple TV, JioHotstar and All Apps; Up maps the lower shortcuts to
+Apple TV, JioHotstar and NordVPN. Down maps the four upper shortcuts to
+Apple TV, Apple TV, JioHotstar and NordVPN; Up maps the lower shortcuts to
 Netflix, YouTube and Disney+. Down at the bottom and horizontal row edges stop.
 Seven differently angled blossoms carry upright white marks at rest.
+NordVPN uses its mountain mark, turning blue on focus, and opens the installed
+`com.nordvpn.android` app. If absent, the shortcut reports that it is not installed;
+it does not install the app or change VPN settings.
 Default night scenes add a soft plum centre beneath each logo: 33% maximum
 opacity, feathered to transparent over a 37px radius. The shading follows the
 background crossfade without changing flower alpha or outer petals. Morning
@@ -311,7 +318,7 @@ System-disabled animation applies the final focus state without motion.
 Disney+ uses the full pre-2024 dark-blue wordmark and blue/cyan gradient arc.
 Apple TV uses Apple's pearlescent mark on focus. All Apps is labelled
 and scrollable. Missing applications show a message, never a store redirect.
-Native home glyphs are rasterised at output resolution, including All Apps'
+Native home glyphs are rasterised at output resolution, including NordVPN's
 maximum 1.17x focus size. Brand images are decoded for that same peak output size,
 bounded by the original asset resolution. Library icons use their displayed
 pixel dimensions and a size-aware cache.
@@ -338,9 +345,10 @@ Each cycle fades out before wrapping. Frame callbacks stop behind panels,
 when Home is inactive and on detach; resuming does not advance hidden time.
 System-disabled animation stops the petal loop. The background itself is still.
 
-The hub contains Background, Show RAM counter, HDMI / Inputs, System settings,
-App management, Home button setup and About/credits. Inputs use Android TV channel intents and
-Sony fallbacks; they do not remap physical remote keys.
+The hub contains Background, Show RAM, Skip standby today, Screensaver, All Apps,
+Bluetooth, Accessibility, App management, Home button setup and Google Home.
+System settings and Google TV profile actions are in its header. Removing the
+HDMI / Inputs tile does not remap the TV's physical input/source button.
 
 ### Optional Home button
 

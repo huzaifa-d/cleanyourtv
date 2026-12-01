@@ -66,12 +66,13 @@ public class AuroraLifecycleTest {
                 pressBack();
                 scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.quick_settings).hasFocus()));
             }
-            key(KeyEvent.KEYCODE_BACK);
-            key(KeyEvent.KEYCODE_DPAD_LEFT);
-            key(KeyEvent.KEYCODE_DPAD_CENTER);
+            key(KeyEvent.KEYCODE_MENU);
+            onView(withId(R.id.all_apps)).perform(click());
             onView(withId(R.id.app_grid)).check(matches(isDisplayed()));
             pressBack();
-            scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.all_apps).hasFocus()));
+            onView(withId(R.id.all_apps)).check(matches(hasFocus()));
+            pressBack();
+            scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.quick_settings).hasFocus()));
         }
     }
 

@@ -12,7 +12,7 @@ enum BrandShortcut {
             "in.startv.hotstar.mod", "in.startv.hotstar", "in.startv.hotstar.dplus"),
     APPLE_TV("Apple TV", "apple-tv", 50, 26,
             "com.apple.atve.sony.appletv", "com.apple.atve.androidtv", "com.apple.atve.androidtv.appletv"),
-    ALL("All Apps", "", 25, 25);
+    NORDVPN("NordVPN", "", 32, 32, "com.nordvpn.android");
 
     final String label, assetStem;
     final int width, height;

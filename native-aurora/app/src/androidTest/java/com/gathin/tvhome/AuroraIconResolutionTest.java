@@ -32,8 +32,8 @@ public class AuroraIconResolutionTest {
         return ((BitmapDrawable) icon.getDrawable()).getBitmap();
     }
 
-    private static ImageView apps(AuroraHomeView home) {
-        return ((BlossomTile) home.findViewById(R.id.all_apps)).mark;
+    private static ImageView nordVpn(AuroraHomeView home) {
+        return ((BlossomTile) home.findViewById(R.id.nord_vpn)).mark;
     }
 
     @Test public void nativeIconsCoverOutputPixelsIncludingFocusAndReuseUnchangedRasters() {
@@ -45,9 +45,9 @@ public class AuroraIconResolutionTest {
                 ImageView profile = home.findViewById(R.id.profile);
                 assertEquals((int) Math.ceil(17 * scale), bitmap(profile).getWidth());
                 assertEquals((int) Math.ceil(17 * scale), bitmap(profile).getHeight());
-                ImageView all = apps(home);
-                assertEquals((int) Math.ceil(all.getWidth() * 1.17f * scale), bitmap(all).getWidth());
-                assertEquals((int) Math.ceil(all.getHeight() * 1.17f * scale), bitmap(all).getHeight());
+                ImageView nord = nordVpn(home);
+                assertEquals((int) Math.ceil(nord.getWidth() * 1.17f * scale), bitmap(nord).getWidth());
+                assertEquals((int) Math.ceil(nord.getHeight() * 1.17f * scale), bitmap(nord).getHeight());
                 for (NetworkMonitor.Status status : NetworkMonitor.Status.values()) {
                     home.setNetworkStatus(status);
                     ImageView network = home.findViewById(R.id.network_status);
@@ -59,9 +59,12 @@ public class AuroraIconResolutionTest {
                     assertSame("Unchanged status/layout must not allocate another bitmap",
                             original, bitmap(network));
                 }
-                Bitmap original = bitmap(all);
-                home.applyFocus(BrandShortcut.ALL.ordinal());
-                assertSame(original, bitmap(all));
+                Bitmap original = bitmap(nord);
+                home.applyFocus(BrandShortcut.NORDVPN.ordinal());
+                assertSame(original, bitmap(nord));
+                assertEquals(0xff4687ff, nord.getImageTintList().getDefaultColor());
+                home.applyFocus(HomeNavigation.IDLE);
+                assertEquals(Color.WHITE, nord.getImageTintList().getDefaultColor());
             }
         });
     }
@@ -71,7 +74,7 @@ public class AuroraIconResolutionTest {
             AuroraHomeView home = new AuroraHomeView(context, new HomeNavigation(), ignored -> { });
             layout(home, 3840, 2160);
             for (BrandShortcut brand : BrandShortcut.values()) {
-                if (brand == BrandShortcut.ALL) continue;
+                if (brand == BrandShortcut.NORDVPN) continue;
                 ImageView mark = ((BlossomTile) home.findViewById(
                         AuroraHomeView.TILE_IDS[brand.ordinal()])).mark;
                 assertTrue(brand.label + " is being enlarged beyond its decoded pixels",

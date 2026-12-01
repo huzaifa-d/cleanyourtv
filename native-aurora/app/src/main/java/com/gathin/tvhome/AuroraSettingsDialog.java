@@ -6,6 +6,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.ShapeDrawable;
@@ -35,19 +36,22 @@ final class AuroraSettingsDialog {
     private final Supplier<Runnable> beginPanel;
     private final Runnable changed;
     private final Consumer<AlertDialog> attachSounds;
+    private final Consumer<Runnable> openAllApps;
     private final Set<AlertDialog> panels = new LinkedHashSet<>();
     private AlertDialog hub;
     private CherryDrawer drawer;
     private View mainContent, returnFocus;
     private int mainScroll;
     AuroraSettingsDialog(Activity activity, AuroraPreferences preferences, BackgroundFiles files,
-            Supplier<Runnable> beginPanel, Runnable changed, Consumer<AlertDialog> attachSounds) {
+            Supplier<Runnable> beginPanel, Runnable changed, Consumer<AlertDialog> attachSounds,
+            Consumer<Runnable> openAllApps) {
         this.activity = activity;
         this.preferences = preferences;
         this.files = files;
         this.beginPanel = beginPanel;
         this.changed = changed;
         this.attachSounds = attachSounds;
+        this.openAllApps = openAllApps;
     }
     boolean isShowing() { return hub != null && hub.isShowing(); }
     void show(Runnable dismissed) {
@@ -79,7 +83,10 @@ final class AuroraSettingsDialog {
         tiles.add(skip);
         tiles.add(drawer.button(R.string.screensaver, DrawerIcon.SCREENSAVER,
                 () -> shortcut(R.string.screensaver, Settings.ACTION_DREAM_SETTINGS)));
-        tiles.add(drawer.button(R.string.inputs, DrawerIcon.INPUTS, this::inputs));
+        Button allApps = drawer.button(R.string.all_apps, DrawerIcon.APPS, () -> { });
+        allApps.setId(R.id.all_apps);
+        allApps.setOnClickListener(this::allApps);
+        tiles.add(allApps);
         tiles.add(drawer.button(R.string.bluetooth, DrawerIcon.BLUETOOTH,
                 () -> shortcut(R.string.bluetooth, Settings.ACTION_BLUETOOTH_SETTINGS)));
         tiles.add(drawer.button(R.string.accessibility, DrawerIcon.ACCESSIBILITY,
@@ -161,19 +168,11 @@ final class AuroraSettingsDialog {
             rows.addView(item);
         }
     }
-    private void inputs() {
-        InputsController controller = new InputsController(activity);
-        List<InputsController.Entry> entries = controller.list();
-        LinearLayout rows = rows();
-        if (entries.isEmpty()) label(rows, activity.getString(R.string.no_inputs));
-        for (InputsController.Entry entry : entries) {
-            rows.addView(drawer.button(entry.label, DrawerIcon.INPUTS, () -> {
-                if (controller.open(entry)) close();
-                else { message(R.string.input_unavailable); inputs(); }
-            }));
-        }
-        button(rows, R.string.system_settings, () -> system(false));
-        page(R.string.inputs, rows);
+    private void allApps(View origin) {
+        int scrollY = drawer.scrollY();
+        openAllApps.accept(() -> {
+            if (isShowing()) drawer.main(mainContent, origin, scrollY);
+        });
     }
     private void system(boolean applications) {
         if (SystemSettings.open(activity, applications)) close();
@@ -206,7 +205,7 @@ final class AuroraSettingsDialog {
         drawer.style(toggle, glyph);
         toggle.setText(title);
         toggle.setShowText(false);
-        toggle.setSwitchMinWidth(drawer.u(20));
+        toggle.setSwitchMinWidth(drawer.u(24));
         toggle.setSwitchPadding(drawer.u(4));
         ShapeDrawable thumb = new ShapeDrawable(new Shape() {
             @Override public void draw(Canvas canvas, Paint paint) {
@@ -218,9 +217,15 @@ final class AuroraSettingsDialog {
         thumb.setIntrinsicHeight(drawer.u(14));
         thumb.getPaint().setColor(0xfff3c8d2);
         toggle.setThumbDrawable(thumb);
-        GradientDrawable track = new GradientDrawable();
+        int horizontalInset = drawer.u(2);
+        GradientDrawable track = new GradientDrawable() {
+            @Override public boolean getPadding(Rect padding) {
+                padding.set(horizontalInset, 0, horizontalInset, 0);
+                return true;
+            }
+        };
         track.setCornerRadius(drawer.u(7));
-        track.setSize(drawer.u(20), drawer.u(14));
+        track.setSize(drawer.u(24), drawer.u(14));
         track.setColor(0xffb65c76);
         toggle.setTrackDrawable(track);
         toggle.setTrackTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}},

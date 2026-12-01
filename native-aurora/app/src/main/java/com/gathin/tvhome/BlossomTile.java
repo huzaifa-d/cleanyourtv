@@ -44,10 +44,10 @@ final class BlossomTile extends FrameLayout {
         flower.setImageBitmap(blossom);
         flower.setRotation(angle);
         addView(flower, new LayoutParams(SIZE, SIZE, Gravity.CENTER));
-        mark = brand == BrandShortcut.ALL
+        mark = brand == BrandShortcut.NORDVPN
                 ? new OutputResolutionIconView(context) : new ImageView(context);
         mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        if (brand == BrandShortcut.ALL) mark.setImageResource(R.drawable.aurora_apps);
+        if (brand == BrandShortcut.NORDVPN) mark.setImageResource(R.drawable.aurora_nordvpn);
         addView(mark, new LayoutParams(Math.round(brand.width * SIZE * 1.1f / 125f),
                 Math.round(brand.height * SIZE * 1.1f / 125f), Gravity.CENTER));
         pulsePaint.setShader(new RadialGradient(SIZE / 2f, SIZE / 2f, 37f,
@@ -86,8 +86,8 @@ final class BlossomTile extends FrameLayout {
                 flower.animate().rotation(angle + (hasFocus ? 8f : 0f)).setDuration(220).start();
             } else finishFocus();
             invalidate();
-            if (brand == BrandShortcut.ALL) {
-                mark.setImageTintList(ColorStateList.valueOf(hasFocus ? 0xFF0779FF : Color.WHITE));
+            if (brand == BrandShortcut.NORDVPN) {
+                mark.setImageTintList(ColorStateList.valueOf(hasFocus ? 0xFF4687FF : Color.WHITE));
             } else mark.setImageBitmap(hasFocus ? colour : white);
             if (hasFocus) focused.run();
         });

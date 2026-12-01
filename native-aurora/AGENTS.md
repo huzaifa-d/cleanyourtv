@@ -45,7 +45,18 @@ Read the README's [custom theme](README.md#custom-cherry-theme),
 - Keep remote directional navigation deterministic, with visible focus, no edge
   traps and Back returning to the originating control before closing the drawer.
   Check text wrapping and larger system font sizes when changing compact controls.
-- Reuse the drawer's compact switch styling. Skip standby today is a direct
+- The lower Home row is Apple TV, JioHotstar and NordVPN. NordVPN occupies the
+  former All Apps blossom at navigation index 6 and opens `com.nordvpn.android`.
+  Preserve its output-resolution mountain mark, white at rest and blue on focus.
+  The shortcut does not install NordVPN or change its connection settings.
+- All Apps occupies drawer row 3, column 1, replacing HDMI / Inputs. Keep the
+  drawer open beneath the app library; Back restores its All Apps tile and scroll
+  position before another Back closes the drawer. Preserve panel ownership so
+  Home animation and music do not resume behind either panel.
+- Reuse the drawer's compact switch styling: a 24x14 logical-pixel track, a
+  10-pixel circular thumb and two-pixel horizontal insets at both endpoints.
+  Track drawable padding controls thumb inset; switch padding controls the gap
+  from the label. Check both states and layout directions. Skip standby today is a direct
   toggle at row 2, column 1; changing its placement or meaning needs an explicit request.
 - Standby uses the TV's local calendar date. Skipping today suppresses both
   cutoffs for today only, then each resumes on its next eligible date. Preserve
@@ -86,6 +97,11 @@ If the TV is unavailable or playback must not be disturbed, state what remains u
 - Obtain permission to install; select and verify the exact target with
   `adb devices -l` and use `adb -s` for device commands. Do not hard-code a TV
   address or reuse an earlier address without checking the target.
+- Confirm which app is requested when "install it" could mean Cherry or a
+  shortcut's target app. Verify the target package after installation rather than
+  treating a launcher shortcut as proof the app is installed. Third-party apps
+  must come from supported official sources; do not silently use outdated APKs.
+  Installing NordVPN does not authorize opening it, signing in or connecting it.
 - Preserve the application ID, signing key, preferences and app-owned files.
   Use `adb install -r`; never uninstall, clear data or bypass signature/version
   protection to make an update succeed. Stop and explain installation failures.

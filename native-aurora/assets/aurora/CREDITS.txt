@@ -64,6 +64,10 @@ Transparent PNGs prepared for this personal, non-commercial launcher.
 Apple's accompanying notice is retained in aurora/APPLE_TV_LEGAL_NOTICE.rtf.
 These marks belong to their respective owners. No brand permission or open
 licence is asserted. All Apps and profile use native vector glyphs.
+NordVPN mountain mark: Simple Icons, CC0 1.0, rendered as a native vector.
+https://github.com/simple-icons/simple-icons/blob/develop/icons/nordvpn.svg
+https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md
+NordVPN's trademarks remain the property of their respective owner.
 
 Archived video (source only on this branch): Blue Bokeh.mp4, supplied by the user.
 aurora/blue-bokeh.mp4 is a 1920x1080/30 H.264 (yuv420p) copy,

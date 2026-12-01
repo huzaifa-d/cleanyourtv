@@ -32,9 +32,13 @@ public class AuroraNavigationTest {
         try (ActivityScenario<AuroraActivity> scene = ActivityScenario.launch(AuroraActivity.class)) {
             scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.home_root).hasFocus()));
             key(KeyEvent.KEYCODE_DPAD_LEFT);
-            scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.all_apps).hasFocus()));
+            scene.onActivity(activity -> {
+                assertTrue(activity.findViewById(R.id.nord_vpn).hasFocus());
+                assertEquals("NordVPN", activity.findViewById(R.id.nord_vpn).getContentDescription());
+                assertNull(activity.findViewById(R.id.all_apps));
+            });
             key(KeyEvent.KEYCODE_DPAD_RIGHT);
-            scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.all_apps).hasFocus()));
+            scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.nord_vpn).hasFocus()));
             key(KeyEvent.KEYCODE_BACK);
             key(KeyEvent.KEYCODE_DPAD_DOWN);
             scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.netflix).hasFocus()));
@@ -48,7 +52,7 @@ public class AuroraNavigationTest {
 
     @Test public void sevenBlossomsFollowBothRowsGrowAndTurnWithUprightMarks() {
         int[] ids = {R.id.netflix, R.id.prime, R.id.youtube, R.id.disney,
-                R.id.hotstar, R.id.apple_tv, R.id.all_apps};
+                R.id.hotstar, R.id.apple_tv, R.id.nord_vpn};
         int[] angles = {-28, 46, -84, 118, -142, 76, 164};
         try (ActivityScenario<AuroraActivity> scene = ActivityScenario.launch(AuroraActivity.class)) {
             Drawable[] idleApple = new Drawable[1];
