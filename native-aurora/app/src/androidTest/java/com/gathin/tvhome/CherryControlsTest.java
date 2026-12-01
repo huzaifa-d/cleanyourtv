@@ -9,6 +9,11 @@ import android.content.pm.ServiceInfo;
 import android.content.res.XmlResourceParser;
 import android.graphics.Rect;
 import android.view.KeyEvent;
+import static androidx.test.espresso.Espresso.*;
+import static androidx.test.espresso.action.ViewActions.pressKey;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.ViewMatchers.*;
+import static org.hamcrest.Matchers.is;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -42,12 +47,15 @@ public class CherryControlsTest {
             scene.onActivity(activity -> {
                 assertTrue(activity.findViewById(R.id.disney).requestFocus());
                 activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP));
-                assertTrue(activity.findViewById(R.id.profile).hasFocus());
-                activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
-                assertTrue(activity.findViewById(R.id.network_status).hasFocus());
-                assertTrue(activity.findViewById(R.id.network_status).performClick());
-                assertTrue(activity.findViewById(R.id.network_status).hasFocus());
-                assertTrue(activity.hasWindowFocus());
+                assertTrue(activity.findViewById(R.id.quick_settings).hasFocus());
+                for (int id : new int[] {R.id.profile, R.id.network_status}) {
+                    assertFalse(activity.findViewById(id).isFocusable());
+                    assertFalse(activity.findViewById(id).isClickable());
+                    assertFalse(activity.findViewById(id).performClick());
+                    assertFalse(activity.findViewById(id).requestFocus());
+                }
+                activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT));
+                assertTrue(activity.findViewById(R.id.quick_settings).hasFocus());
                 activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT));
                 assertTrue(activity.findViewById(R.id.quick_settings).hasFocus());
                 Rect gear = new Rect(), clock = new Rect(), network = new Rect();
@@ -61,6 +69,22 @@ public class CherryControlsTest {
                 activity.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN));
                 assertTrue(activity.findViewById(R.id.disney).hasFocus());
             });
+        }
+    }
+
+    @Test public void gearAndMenuOpenCustomDrawerAndReturnFocusToGear() {
+        try (ActivityScenario<AuroraActivity> scene = ActivityScenario.launch(AuroraActivity.class)) {
+            onView(isRoot()).perform(pressKey(KeyEvent.KEYCODE_DPAD_UP));
+            onView(withId(R.id.quick_settings)).check(matches(hasFocus()))
+                    .perform(pressKey(KeyEvent.KEYCODE_DPAD_CENTER));
+            onView(withTagValue(is("cherry_drawer"))).check(matches(isDisplayed()));
+            onView(withText(R.string.background)).check(matches(hasFocus()));
+            pressBack();
+            scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.quick_settings).hasFocus()));
+            onView(isRoot()).perform(pressKey(KeyEvent.KEYCODE_MENU));
+            onView(withTagValue(is("cherry_drawer"))).check(matches(isDisplayed()));
+            pressBack();
+            scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.quick_settings).hasFocus()));
         }
     }
 }

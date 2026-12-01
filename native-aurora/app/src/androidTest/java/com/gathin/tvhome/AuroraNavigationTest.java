@@ -40,7 +40,7 @@ public class AuroraNavigationTest {
             scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.netflix).hasFocus()));
             key(KeyEvent.KEYCODE_DPAD_RIGHT);
             key(KeyEvent.KEYCODE_DPAD_UP);
-            scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.profile).hasFocus()));
+            scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.quick_settings).hasFocus()));
             key(KeyEvent.KEYCODE_DPAD_DOWN);
             scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.prime).hasFocus()));
         }

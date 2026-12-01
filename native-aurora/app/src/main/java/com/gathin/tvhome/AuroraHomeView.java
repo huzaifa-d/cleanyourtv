@@ -97,13 +97,8 @@ final class AuroraHomeView extends FrameLayout {
         profile.setImageResource(R.drawable.aurora_profile);
         profile.setPadding(6, 6, 6, 6);
         profile.setContentDescription(context.getString(R.string.profile_settings));
-        profile.setFocusable(true);
-        profile.setFocusableInTouchMode(true);
-        profile.setOnClickListener(v -> selected.accept(HomeNavigation.PROFILE));
-        profile.setOnFocusChangeListener((v, focused) -> {
-            profile.setBackground(frame(focused, true));
-            if (focused) navigation.select(HomeNavigation.PROFILE);
-        });
+        profile.setFocusable(false);
+        profile.setClickable(false);
         profile.setBackground(frame(false, true));
         composition.addView(profile, position(63, 63, 33, 18));
         greeting = text(15.6f);
@@ -121,13 +116,8 @@ final class AuroraHomeView extends FrameLayout {
         network.setId(R.id.network_status);
         network.setScaleType(ImageView.ScaleType.FIT_CENTER);
         network.setPadding(6, 6, 6, 6);
-        network.setFocusable(true);
-        network.setFocusableInTouchMode(true);
-        network.setOnClickListener(v -> selected.accept(HomeNavigation.NETWORK));
-        network.setOnFocusChangeListener((v, focused) -> {
-            network.setBackground(frame(focused, true));
-            if (focused) navigation.select(HomeNavigation.NETWORK);
-        });
+        network.setFocusable(false);
+        network.setClickable(false);
         network.setBackground(frame(false, true));
         composition.addView(network, position(32, 32, 834, 34));
         settings = new OutputResolutionIconView(context);
@@ -249,8 +239,6 @@ final class AuroraHomeView extends FrameLayout {
 
     void applyFocus(int target) {
         if (target == HomeNavigation.IDLE) composition.requestFocus();
-        else if (target == HomeNavigation.PROFILE) profile.requestFocus();
-        else if (target == HomeNavigation.NETWORK) network.requestFocus();
         else if (target == HomeNavigation.QUICK_SETTINGS) settings.requestFocus();
         else tiles[target].requestFocus();
     }

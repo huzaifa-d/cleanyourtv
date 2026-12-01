@@ -58,36 +58,25 @@ final class AuroraSettingsDialog {
         });
         List<View> tiles = new ArrayList<>();
         tiles.add(drawer.button(R.string.background, DrawerIcon.BACKGROUND, this::background));
-        Switch ram = new Switch(activity);
-        drawer.style(ram, DrawerIcon.RAM);
+        Switch ram = compactSwitch(R.string.drawer_ram, DrawerIcon.RAM);
         ram.setId(R.id.ram_switch);
-        ram.setText(R.string.drawer_ram);
-        ram.setShowText(false);
-        ram.setSwitchMinWidth(drawer.u(20));
-        ram.setSwitchPadding(drawer.u(4));
-        ShapeDrawable thumb = new ShapeDrawable(new Shape() {
-            @Override public void draw(Canvas canvas, Paint paint) {
-                canvas.drawCircle(getWidth() / 2, getHeight() / 2,
-                        Math.min(getWidth(), getHeight()) / 2, paint);
-            }
-        });
-        thumb.setIntrinsicWidth(drawer.u(10));
-        thumb.setIntrinsicHeight(drawer.u(14));
-        thumb.getPaint().setColor(0xfff3c8d2);
-        ram.setThumbDrawable(thumb);
-        GradientDrawable track = new GradientDrawable();
-        track.setCornerRadius(drawer.u(7));
-        track.setSize(drawer.u(20), drawer.u(14));
-        track.setColor(0xffb65c76);
-        ram.setTrackDrawable(track);
-        ram.setTrackTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}},
-                new int[] {0xffb65c76, 0xff541526}));
         ram.setChecked(preferences.showRam());
         ram.setOnCheckedChangeListener((view, enabled) -> {
             preferences.setShowRam(enabled);
             changed.run();
         });
         tiles.add(ram);
+        StandbyScheduler.reschedule(activity);
+        Switch skip = compactSwitch(R.string.standby_skip_today, DrawerIcon.SCREENSAVER);
+        skip.setId(R.id.standby_skip_today);
+        skip.setChecked(StandbyScheduler.skippedToday(activity));
+        skip.setOnCheckedChangeListener((view, enabled) -> {
+            if (enabled == StandbyScheduler.skippedToday(activity)) return;
+            if (!StandbyScheduler.skipToday(activity, enabled)) {
+                skip.setChecked(StandbyScheduler.skippedToday(activity));
+            }
+        });
+        tiles.add(skip);
         tiles.add(drawer.button(R.string.screensaver, DrawerIcon.SCREENSAVER,
                 () -> shortcut(R.string.screensaver, Settings.ACTION_DREAM_SETTINGS)));
         tiles.add(drawer.button(R.string.inputs, DrawerIcon.INPUTS, this::inputs));
@@ -101,7 +90,6 @@ final class AuroraSettingsDialog {
             if (SystemSettings.openGoogleHome(activity)) close();
             else message(R.string.google_home_unavailable);
         }));
-        tiles.add(drawer.button(R.string.daily_standby, DrawerIcon.SCREENSAVER, this::dailyStandby));
         mainContent = drawer.grid(tiles);
         returnFocus = tiles.get(0);
         mainScroll = 0;
@@ -213,40 +201,31 @@ final class AuroraSettingsDialog {
                 () -> shortcut(R.string.accessibility, Settings.ACTION_ACCESSIBILITY_SETTINGS));
         page(R.string.home_button_setup, rows);
     }
-    private void dailyStandby() {
-        StandbyScheduler.reschedule(activity);
-        LinearLayout rows = rows();
-        label(rows, activity.getString(R.string.standby_description));
-        TextView status = new TextView(activity);
-        status.setId(R.id.standby_status);
-        drawer.text(status, 12);
-        status.setPadding(0, drawer.u(8), 0, drawer.u(12));
-        status.setText(StandbyScheduler.status(activity));
-        rows.addView(status);
-        Switch skip = new Switch(activity);
-        drawer.style(skip, DrawerIcon.SCREENSAVER);
-        skip.setId(R.id.standby_skip_today);
-        skip.setText(R.string.standby_skip_today);
-        skip.setChecked(StandbyScheduler.skippedToday(activity));
-        skip.setOnCheckedChangeListener((view, enabled) -> {
-            if (enabled == StandbyScheduler.skippedToday(activity)) return;
-            if (!StandbyScheduler.skipToday(activity, enabled)) {
-                skip.setChecked(StandbyScheduler.skippedToday(activity));
+    private Switch compactSwitch(int title, int glyph) {
+        Switch toggle = new Switch(activity);
+        drawer.style(toggle, glyph);
+        toggle.setText(title);
+        toggle.setShowText(false);
+        toggle.setSwitchMinWidth(drawer.u(20));
+        toggle.setSwitchPadding(drawer.u(4));
+        ShapeDrawable thumb = new ShapeDrawable(new Shape() {
+            @Override public void draw(Canvas canvas, Paint paint) {
+                canvas.drawCircle(getWidth() / 2, getHeight() / 2,
+                        Math.min(getWidth(), getHeight()) / 2, paint);
             }
-            status.setText(StandbyScheduler.status(activity));
         });
-        rows.addView(skip);
-        if (!StandbyScheduler.canSchedule(activity)) {
-            button(rows, R.string.standby_open_alarm_access, () -> {
-                if (SystemSettings.openExactAlarmAccess(activity)) close();
-                else message(R.string.settings_unavailable);
-            });
-        }
-        if (!HomeKeyService.isEnabled(activity)) {
-            button(rows, R.string.open_accessibility,
-                    () -> shortcut(R.string.accessibility, Settings.ACTION_ACCESSIBILITY_SETTINGS));
-        }
-        page(R.string.daily_standby, rows);
+        thumb.setIntrinsicWidth(drawer.u(10));
+        thumb.setIntrinsicHeight(drawer.u(14));
+        thumb.getPaint().setColor(0xfff3c8d2);
+        toggle.setThumbDrawable(thumb);
+        GradientDrawable track = new GradientDrawable();
+        track.setCornerRadius(drawer.u(7));
+        track.setSize(drawer.u(20), drawer.u(14));
+        track.setColor(0xffb65c76);
+        toggle.setTrackDrawable(track);
+        toggle.setTrackTintList(new ColorStateList(new int[][] {{android.R.attr.state_checked}, {}},
+                new int[] {0xffb65c76, 0xff541526}));
+        return toggle;
     }
     private void shortcut(int title, String action) {
         if (SystemSettings.openAction(activity, action)) { close(); return; }

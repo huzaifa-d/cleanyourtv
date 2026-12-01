@@ -25,7 +25,6 @@ public class DailyStandbyMenuTest {
 
     private void menu() {
         onView(isRoot()).perform(pressKey(KeyEvent.KEYCODE_MENU));
-        onView(withText(R.string.daily_standby)).perform(scrollTo(), click());
     }
 
     @Test public void menuPersistsSkipWithoutClearingOtherPreferences() {
@@ -33,16 +32,17 @@ public class DailyStandbyMenuTest {
         boolean initiallySkipped = StandbyScheduler.skippedToday(context);
         try (ActivityScenario<AuroraActivity> scene = ActivityScenario.launch(AuroraActivity.class)) {
             menu();
-            onView(withText(R.string.standby_description)).check(matches(isDisplayed()));
+            onView(withText(R.string.daily_standby)).check(doesNotExist());
             onView(withId(R.id.standby_skip_today)).perform(scrollTo(), click());
             assertEquals(!initiallySkipped, StandbyScheduler.skippedToday(context));
-            pressBack();
+            onView(withText(R.string.background)).check(matches(isDisplayed()));
             pressBack();
             scene.recreate();
             menu();
             onView(withId(R.id.standby_skip_today))
                     .check(matches(initiallySkipped ? isNotChecked() : isChecked()));
-            onView(withId(R.id.standby_status)).check(matches(isDisplayed()));
+            onView(withId(R.id.standby_skip_today)).perform(click());
+            assertEquals(initiallySkipped, StandbyScheduler.skippedToday(context));
         } finally {
             assertTrue(StandbyScheduler.store(context).edit().putString("skipped_date", original).commit());
             InstrumentationRegistry.getInstrumentation().runOnMainSync(

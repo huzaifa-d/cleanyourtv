@@ -109,7 +109,7 @@ public class AuroraNetworkTest {
                     assertNotNull(icon.getDrawable());
                     assertEquals(activity.getString(status.description), icon.getContentDescription());
                 }
-                assertTrue(icon.getRight() < activity.findViewById(R.id.clock).getLeft());
+                assertTrue(icon.getLeft() > activity.findViewById(R.id.clock).getRight());
             });
             scene.moveToState(Lifecycle.State.CREATED);
             InstrumentationRegistry.getInstrumentation().runOnMainSync(

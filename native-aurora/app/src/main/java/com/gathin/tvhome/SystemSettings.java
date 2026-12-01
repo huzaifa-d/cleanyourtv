@@ -10,7 +10,6 @@ import android.util.Log;
 
 // Standard-intent resolution adapted from CleanYourTV SystemSettings (MIT).
 final class SystemSettings {
-    static final String ACTION_QUICK_SETTINGS = "android.app.action.OPEN_NOTIFICATION_HANDLER_PANEL";
     private SystemSettings() { }
     static Intent intent(Activity activity, String action) {
         Intent intent = new Intent(action);
@@ -31,9 +30,6 @@ final class SystemSettings {
         } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
             return false;
         }
-    }
-    static boolean openQuickSettings(Activity activity) {
-        return openAction(activity, ACTION_QUICK_SETTINGS);
     }
     static boolean openAccessibility(Activity activity) {
         return openAction(activity, Settings.ACTION_ACCESSIBILITY_SETTINGS);

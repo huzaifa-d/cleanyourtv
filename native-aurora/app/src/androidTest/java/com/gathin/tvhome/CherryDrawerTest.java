@@ -92,7 +92,7 @@ public class CherryDrawerTest {
             for (int title : new int[] {R.string.background, R.string.drawer_ram,
                     R.string.screensaver, R.string.inputs, R.string.bluetooth,
                     R.string.accessibility, R.string.app_management,
-                    R.string.home_button_setup, R.string.google_home, R.string.daily_standby}) {
+                    R.string.home_button_setup, R.string.google_home, R.string.standby_skip_today}) {
                 onView(withText(title)).check((view, error) -> {
                     if (error != null) throw error;
                     android.graphics.drawable.Drawable glyph = ((android.widget.TextView) view)
@@ -118,13 +118,16 @@ public class CherryDrawerTest {
             onView(withText(R.string.background)).perform(click());
             pressBack();
             onView(withText(R.string.background)).check(matches(hasFocus()));
-            for (int i = 0; i < 4; i++)
-                onView(withTagValue(is("cherry_drawer"))).perform(pressKey(KeyEvent.KEYCODE_DPAD_DOWN));
-            onView(withText(R.string.google_home)).check(matches(hasFocus()))
+            onView(withText(R.string.background)).perform(pressKey(KeyEvent.KEYCODE_DPAD_DOWN));
+            onView(withId(R.id.standby_skip_today)).check(matches(hasFocus()))
                     .perform(pressKey(KeyEvent.KEYCODE_DPAD_RIGHT));
-            onView(withText(R.string.daily_standby)).check(matches(hasFocus()));
+            onView(withText(R.string.screensaver)).check(matches(hasFocus()))
+                    .perform(pressKey(KeyEvent.KEYCODE_DPAD_LEFT));
+            onView(withId(R.id.standby_skip_today)).check(matches(hasFocus()))
+                    .perform(pressKey(KeyEvent.KEYCODE_DPAD_UP));
+            onView(withText(R.string.background)).check(matches(hasFocus()));
             pressBack();
-            scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.profile).hasFocus()));
+            scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.quick_settings).hasFocus()));
         }
     }
 

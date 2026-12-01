@@ -14,7 +14,7 @@ Contributor and Copilot guidance is in [AGENTS.md](AGENTS.md).
 | Application ID | `com.huzaifa.cherry.launcher` |
 | Activity | `com.gathin.tvhome.AuroraActivity` |
 | Minimum Android | 8.0 / API 26 |
-| Version | 1.16 / code 17 |
+| Version | 1.17 / code 18 |
 | Fork / branch | `huzaifa-d/cleanyourtv` / `Cherry-Blossom` |
 
 It installs alongside Neons and CleanYourTV. It does not choose default Home,
@@ -23,6 +23,7 @@ Permissions are `ACCESS_NETWORK_STATE` for the connection icon and `INTERNET`
 for the explicitly approved Redmond weather feature in this standalone fork.
 `SCHEDULE_EXACT_ALARM` and `RECEIVE_BOOT_COMPLETED` support the daily standby
 schedule and restore it after reboot.
+`MODIFY_AUDIO_SETTINGS` allows the approved startup media-volume setting.
 There are no location, storage or privileged-settings permissions. The optional
 Home-button service is protected by `BIND_ACCESSIBILITY_SERVICE` and runs only
 after you enable it in the TV's Accessibility settings.
@@ -51,6 +52,13 @@ Release APK: `native-aurora\app\build\outputs\apk\release\app-release.apk`.
 Release builds use R8/resource shrinking and the local Android debug signing key
 for personal sideloading, **not a production distribution key**. Updates require
 the same signing key.
+
+## Custom Cherry theme
+
+Cherry Blossom is a custom layered scene, not an upstream JSON theme or a
+pre-rendered animation. Preserve the supplied artwork, blossom-shaped app
+shortcuts, upright brand marks, subtle focus effects and wine-red settings drawer.
+Archived Aurora/Blue Bokeh assets are not the current default.
 
 Artwork/fonts are staged from this module's `assets` folder. The default switches
 between the supplied 4K morning scene from 06:00 to 18:00 (TV-local time) and the
@@ -89,6 +97,29 @@ source but is not included in this branch's APK. Artwork never downloads or
 transcodes at runtime. No additional open artwork licence or rights to brand marks are
 asserted; see `assets\aurora\CREDITS.txt`.
 
+### Falling petals
+
+Six supplied PNG textures drive sixteen independent petals, with a fixed random
+seed so the arrangement is reproducible. Each petal is 1.0-1.9% of the scene
+width, keeps its texture's aspect ratio and takes 14-36 seconds per fall.
+Different starting phases, opacity (24-82%), lateral drift and a small sinusoidal
+sway prevent the effect from moving as one sheet. Each fall turns the texture
+340 degrees, fades in over its first 8% and out over its last 12%, and wraps
+outside the visible top/bottom edges.
+
+On the default background, the drawing order is distant artwork, Moon, rain and
+ripples when active, petals, stationary foreground foliage, then the Home UI.
+Petals are independent of weather and remain present in dry and rainy scenes;
+rain does not alter their count or motion. Both day/night passes sample the same
+petal clock during the scene crossfade.
+
+The petal clock advances only while Home is active and pauses behind panels,
+other apps and screen-off. Custom MP4 backgrounds retain petals as a separate
+overlay, but do not use the default scene's Moon, foreground or weather effects.
+Petal elapsed time belongs to the view and restarts on Activity recreation;
+unlike the Moon/rain state, it is not saved. Disabling system animation stops
+petal motion rather than running a hidden animation loop.
+
 ### Weather-driven layered rain
 
 Rain, subtle lake ripples and falling petals draw between the distant scene/Moon
@@ -114,7 +145,7 @@ launches always follow automatic weather.
 
 ### Cherry drawer
 
-Profile / Menu opens a rounded, Cherry-plum drawer on the right, with a dimmed
+The Home cog / Menu opens a rounded, Cherry-plum drawer on the right, with a dimmed
 Home behind it. Background, Inputs and Home button setup stay inside the drawer;
 Back returns to the originating tile, then closes the
 main drawer. Show RAM defaults off and remains a persisted toggle. The date/clock header has
@@ -140,7 +171,7 @@ button attempts the exported Google TV `ProfileChooserActivity` only when
 installed and accessible; otherwise it reports unavailable. This is
 firmware-dependent, not a universal profile-switching API. Cherry never enables
 the stock launcher, changes Google accounts itself or requests extra permissions.
-The separate Home-screen cog keeps opening the native TV quick-settings panel.
+The Home-screen cog opens this custom drawer, not the native TV quick-settings panel.
 
 Google Home replaces the About/credits tile and attempts the native smart-home
 panel, not the stock Home screen. It requires enabled Google TV and Ambient Mode
@@ -175,7 +206,7 @@ and will not interrupt playback:
   'com.huzaifa.cherry.launcher/com.gathin.tvhome.AuroraActivity'
 ```
 
-Open **profile / Menu > Background** once. It displays the actual app-owned
+Open **cog / Menu > Background** once. It displays the actual app-owned
 directory, normally the following path for Android's primary user.
 Android-device paths intentionally use `/`; PC paths use `\`.
 
@@ -213,7 +244,7 @@ The profile is a bounded, circular, 1.5x centre crop, displayed at three times
 the original avatar's width and height without increasing the crop zoom. Login plays once per
 launcher start, not on every return from another app. Navigation plays once
 per focus move on Home and in the launcher's panels, replacing Android effects
-without changing system volume. Rapid navigation stops the preceding sample
+without adjusting volume on each focus move. Rapid navigation stops the preceding sample
 rather than stacking clicks. Sounds stop when leaving the launcher or turning
 the screen off. With no custom files, the existing icon and sound behaviour
 remain; invalid files are reported. SoundPool predecodes short samples, with
@@ -227,7 +258,13 @@ focus saves its position, stops it and releases playback. Returning to Home seek
 to that position before playing. Restarting Cherry clears the bookmark. Natural
 completion resets the bookmark to the beginning for the next Home return, but
 does not immediately restart playback. Login and navigation effects are unchanged.
-The music uses normal media volume without changing system volume settings.
+The music uses normal media volume. The first Home launch in a new Cherry process
+sets the TV's media-volume index to 23 before sounds start. Returning from an app,
+waking while the process remains alive, and Activity recreation preserve later
+volume adjustments; a new Cherry process sets 23 again. Starting only the helper
+or installing an update does not apply the volume. This affects other media apps,
+not just Cherry music. Fixed-volume routes, unsupported ranges, blocked changes
+or an unapplied volume report a warning without clamping or retrying.
 Keep the private file outside source/APKs and transfer it through a temporary
 `Menu.mp3.part` name before renaming it in the app-owned files directory.
 Missing music preserves silent Home; invalid media is logged and reported.
@@ -243,17 +280,15 @@ layout, focus navigation and actions are unchanged.
 | Cold launch | No visible selection |
 | Right / Down from idle | Netflix |
 | Left from idle | All Apps |
-| Up from upper row | Profile |
+| Up from upper row / idle | Cherry settings cog |
 | Up / Down between rows | Nearest mapped blossom |
 | Left / Right in row | Adjacent shortcut; no wrapping |
-| Down from profile | Last row item, initially Netflix |
-| Left / Right across header | Profile, network status, quick settings |
-| OK on network status | Keep focus; no action |
-| Down from network status | Last row item, initially Netflix |
+| Profile and network status | Visible indicators only; no focus or click action |
+| Left / Right / Up on cog | Keep focus on cog |
 | Down from cog | Last row item, initially Netflix |
-| OK on cog | Open the TV's real quick-settings panel |
-| OK | Open shortcut, All Apps or profile hub |
-| Menu on Home | Profile/settings hub |
+| OK on cog | Open Cherry's custom wine-red settings drawer |
+| OK | Open shortcut, All Apps or Cherry settings |
+| Menu on Home | Cherry settings drawer |
 | Back in panel | Close that panel |
 | Back on Home | Clear selection |
 
@@ -282,11 +317,9 @@ bounded by the original asset resolution. Library icons use their displayed
 pixel dimensions and a size-aware cache.
 The clock uses the device's timezone and 12/24-hour preference.
 The header's right side is time, circled network status, then circled cog.
-Both icons are selectable; network activation deliberately does nothing.
-The cog beside it opens the exported `android.app.action.OPEN_NOTIFICATION_HANDLER_PANEL`
-activity used by Google TV. This is the TV's own dashboard, not a recreated panel.
-Back returns to Cherry Launcher. If the firmware does not expose that action,
-the app reports it rather than silently opening a different settings page.
+Only the cog is selectable; the profile photo and network status never take
+focus or react to clicks. The cog opens Cherry's existing custom wine-red drawer,
+without requesting the TV's native dashboard. Closing the drawer restores cog focus.
 Its small white status icon shows Ethernet or Wi-Fi when Android validates the
 default connection's internet access, or a crossed-out connection otherwise,
 including captive portals. An unusual validated transport uses a generic online
@@ -311,7 +344,7 @@ Sony fallbacks; they do not remap physical remote keys.
 
 ### Optional Home button
 
-Open **profile / Menu > Home button setup > Open Accessibility settings**, then
+Open **cog / Menu > Home button setup > Open Accessibility settings**, then
 enable **Cherry Launcher Home button** yourself. The setup shows its current
 enabled status. Only Home is intercepted; screen content is not requested and
 other buttons pass through. Holding Home launches once, not on every repeat.
@@ -329,19 +362,22 @@ and **8:30 PM every day**, using the TV's local clock. They go straight to
 standby without a warning, including while Netflix or another app is open.
 It is not a full shutdown.
 
-Open **profile / Menu > Daily standby > Skip today** to skip both cutoffs only for the current calendar date. The exception expires
-the next day; unchecking it restores tonight's cutoffs that have not passed.
+Open **cog / Menu** and use **Skip standby today** at **row 2, column 1**.
+It is a direct compact toggle, styled like Show RAM, not a separate standby page.
+ON skips both cutoffs only for the TV's current calendar date. The exception
+expires the next day; OFF restores tonight's cutoffs that have not passed.
 Starting the TV or opening Cherry after 8:03 PM leaves 8:30 PM scheduled for
 today. After 8:30 PM, each alarm waits until its next eligible date. A missed
 cutoff is never caught up with an immediate shutdown.
 
-The page shows each alarm's next eligible date and whether both are ready. Allow exact
-alarms when requested and keep **Cherry Launcher Home button** enabled in
+Keep Android's exact-alarm access allowed and **Cherry Launcher Home button** enabled in
 Accessibility: that existing helper performs Android's screen-lock action.
 Standby requires Android 9 or later, even though Home works on Android 8.
-If alarm access or the helper is unavailable, the page says so. A failed
-timer attempt is logged, reported by a toast and retained in the page until
-a successful standby.
+The drawer no longer exposes the old readiness/status page or its alarm-access
+shortcut; check Android's alarm/accessibility settings when diagnosing unavailable
+standby. A failed timer attempt is logged, reported by a toast and retained in
+the `daily_standby` preferences until a successful standby. A skip-setting save
+failure reports an error and restores the switch to its stored value.
 
 Two Android exact alarms run independently of the launcher screen, without a
 new background service. The schedule is restored after reboot, app update,
@@ -351,7 +387,29 @@ cutoff. Repeated delivery of one cutoff cannot put the TV back to sleep again,
 but waking the TV after 8:03 PM does not disable its 8:30 PM alarm. An already sleeping TV
 stays asleep; the alarm can wake the CPU but never turns the screen on.
 Force-stopping Cherry cancels Android alarms and disables its helper until
-the app is reopened/re-enabled. Recheck the page afterwards.
+the app is reopened/re-enabled. Recheck Android's alarm access and the
+accessibility helper afterwards.
+
+### Code and regression test map
+
+Implementation files below are in
+[`app/src/main/java/com/gathin/tvhome`](app/src/main/java/com/gathin/tvhome).
+Pure Java unit tests are in
+[`app/src/test/java/com/gathin/tvhome`](app/src/test/java/com/gathin/tvhome);
+device UI tests are in
+[`app/src/androidTest/java/com/gathin/tvhome`](app/src/androidTest/java/com/gathin/tvhome).
+Read the relevant code and tests before changing an effect; do not infer missing
+behaviour from old screenshots or another launcher's implementation.
+
+| Area | Implementation | Regression tests |
+| --- | --- | --- |
+| Scene timing, artwork layers and Moon | `ThemeBackgroundView`, `ThemeScene`, `MoonPhase` | `ThemeSceneTest`, `MoonPhaseTest`, `ThemeBackgroundTest` |
+| Petal motion and drawing | `PetalMotion`, `PetalView` | `PetalMotionTest`, `CherryBlossomTest`, `RainBackgroundTest` |
+| Blossom focus effects and layout | `BlossomTile`, `BrandShortcut`, `AuroraHomeView` | `CherryBlossomTest`, `CherryControlsTest` |
+| Rain model, rendering and weather | `RainField`, `RainPainter`, `RainWeather` | `RainFieldTest`, `RainBackgroundTest`, `RainWeatherTest` |
+| Home navigation and settings drawer | `HomeNavigation`, `AuroraSettingsDialog`, `CherryDrawer` | `HomeNavigationTest`, `CherryDrawerTest`, `CherryControlsTest` |
+| Standby deadlines, alarms and skip toggle | `DailyStandby`, `StandbyScheduler`, `StandbyReceiver`, `HomeKeyService`, `AuroraSettingsDialog` | `DailyStandbyTest`, `DailyStandbyMenuTest` |
+| First-Home media volume and lifecycle | `AuroraActivity` | `StartupVolumeTest`, `AuroraLifecycleTest` |
 
 The installed application ID is `com.huzaifa.cherry.launcher`. The internal Java
 namespace, activity and preference filename retain their original names.
@@ -375,8 +433,9 @@ serial from the installation example:
 
 Verify that resolution returns
 `com.huzaifa.cherry.launcher/com.gathin.tvhome.AuroraActivity`.
-Keep Google TV enabled: the cog uses its dashboard. Accessibility remapping is
-separate and is not required when the firmware honours default Home. Sony's
+Keep Google TV enabled for the native profile and Google Home integrations;
+Cherry's cog opens its own drawer. Accessibility remapping is separate and is
+not required when the firmware honours default Home. Sony's
 power-on behaviour may still differ from Home resolution; test restart and
 standby/wake separately.
 

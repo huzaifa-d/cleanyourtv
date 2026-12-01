@@ -64,7 +64,7 @@ public class AuroraLifecycleTest {
                 pressBack();
                 onView(withId(R.id.ram_switch)).check(matches(isNotChecked()));
                 pressBack();
-                scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.profile).hasFocus()));
+                scene.onActivity(activity -> assertTrue(activity.findViewById(R.id.quick_settings).hasFocus()));
             }
             key(KeyEvent.KEYCODE_BACK);
             key(KeyEvent.KEYCODE_DPAD_LEFT);

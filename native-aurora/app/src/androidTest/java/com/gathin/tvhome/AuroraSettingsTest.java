@@ -28,7 +28,7 @@ public class AuroraSettingsTest {
     private void menu() {
         onView(isRoot()).perform(androidx.test.espresso.action.ViewActions.pressKey(KeyEvent.KEYCODE_MENU));
     }
-    @Test public void ramAndNestedBackPersistWithoutSpeedSelectorAndRestoreProfile() {
+    @Test public void ramAndNestedBackPersistWithoutSpeedSelectorAndRestoreGear() {
         try (ActivityScenario<AuroraActivity> scene = ActivityScenario.launch(AuroraActivity.class)) {
             scene.onActivity(activity ->
                     assertEquals(View.GONE, activity.findViewById(R.id.memory).getVisibility()));
@@ -41,7 +41,7 @@ public class AuroraSettingsTest {
             onView(withId(R.id.ram_switch)).check(matches(isChecked()));
             pressBack();
             scene.onActivity(activity -> {
-                assertTrue(activity.findViewById(R.id.profile).hasFocus());
+                assertTrue(activity.findViewById(R.id.quick_settings).hasFocus());
                 assertEquals(View.VISIBLE, activity.findViewById(R.id.memory).getVisibility());
             });
             scene.recreate();

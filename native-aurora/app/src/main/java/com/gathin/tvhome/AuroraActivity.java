@@ -15,6 +15,7 @@ import java.util.Set;
 import java.io.File;
 import java.io.IOException;
 import android.graphics.Bitmap;
+import android.media.AudioManager;
 import android.util.Log;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -26,6 +27,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class AuroraActivity extends Activity {
+    private static boolean startupVolumeAttempted;
     private final HomeNavigation navigation = new HomeNavigation();
     private AuroraHomeView home;
     private AppCatalog catalog;
@@ -68,6 +70,7 @@ public final class AuroraActivity extends Activity {
     };
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        applyStartupVolume();
         getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                         | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
@@ -136,16 +139,34 @@ public final class AuroraActivity extends Activity {
         return (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
                 && getIntent().getBooleanExtra("preview_rain", false);
     }
-    private void selected(int target) {
-        if (target == HomeNavigation.NETWORK) return;
-        if (target == HomeNavigation.QUICK_SETTINGS) {
-            if (!SystemSettings.openQuickSettings(this)) {
-                Toast.makeText(this, R.string.quick_settings_unavailable, Toast.LENGTH_LONG).show();
+    private void applyStartupVolume() {
+        if (startupVolumeAttempted) return;
+        startupVolumeAttempted = true;
+        try {
+            AudioManager audio = getSystemService(AudioManager.class);
+            if (audio == null || audio.isVolumeFixed()
+                    || audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) < 23
+                    || (Build.VERSION.SDK_INT >= 28
+                        && audio.getStreamMinVolume(AudioManager.STREAM_MUSIC) > 23)) {
+                Log.w("CherryVolume", "Startup media volume 23 is unsupported on this audio route");
+                Toast.makeText(this, R.string.startup_volume_failed, Toast.LENGTH_LONG).show();
+                return;
             }
-            return;
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, 23, 0);
+            if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) != 23) {
+                Log.w("CherryVolume", "TV did not apply startup media volume 23");
+                Toast.makeText(this, R.string.startup_volume_failed, Toast.LENGTH_LONG).show();
+            } else {
+                Log.i("CherryVolume", "Startup media volume set to 23");
+            }
+        } catch (SecurityException failure) {
+            Log.w("CherryVolume", "TV blocked startup media volume 23", failure);
+            Toast.makeText(this, R.string.startup_volume_failed, Toast.LENGTH_LONG).show();
         }
-        if (target == HomeNavigation.PROFILE) {
-            settings.show(() -> { if (!destroyed) home.applyFocus(HomeNavigation.PROFILE); });
+    }
+    private void selected(int target) {
+        if (target == HomeNavigation.QUICK_SETTINGS) {
+            settings.show(() -> { if (!destroyed) home.applyFocus(HomeNavigation.QUICK_SETTINGS); });
             return;
         }
         if (target == BrandShortcut.ALL.ordinal()) {
@@ -307,8 +328,8 @@ public final class AuroraActivity extends Activity {
         int key = event.getKeyCode();
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             if (key == KeyEvent.KEYCODE_MENU) {
-                home.applyFocus(HomeNavigation.PROFILE);
-                selected(HomeNavigation.PROFILE);
+                home.applyFocus(HomeNavigation.QUICK_SETTINGS);
+                selected(HomeNavigation.QUICK_SETTINGS);
                 return true;
             }
             HomeNavigation.Direction direction = key == KeyEvent.KEYCODE_DPAD_LEFT

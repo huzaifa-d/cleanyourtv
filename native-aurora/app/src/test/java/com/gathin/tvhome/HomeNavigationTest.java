@@ -4,15 +4,15 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 public class HomeNavigationTest {
-    @Test public void headerControlsAreReachableInVisibleOrderWithoutChangingAppRowEdges() {
+    @Test public void gearIsTheOnlyHeaderTargetAndDoesNotNavigateToPassiveIndicators() {
         HomeNavigation navigation = new HomeNavigation();
-        assertEquals(HomeNavigation.PROFILE, navigation.move(HomeNavigation.Direction.UP));
-        assertEquals(HomeNavigation.NETWORK, navigation.move(HomeNavigation.Direction.RIGHT));
+        assertEquals(HomeNavigation.QUICK_SETTINGS, navigation.move(HomeNavigation.Direction.UP));
         assertEquals(HomeNavigation.QUICK_SETTINGS, navigation.move(HomeNavigation.Direction.RIGHT));
         assertEquals(HomeNavigation.QUICK_SETTINGS, navigation.move(HomeNavigation.Direction.RIGHT));
-        assertEquals(HomeNavigation.NETWORK, navigation.move(HomeNavigation.Direction.LEFT));
-        assertEquals(HomeNavigation.PROFILE, navigation.move(HomeNavigation.Direction.LEFT));
-        assertEquals(HomeNavigation.PROFILE, navigation.move(HomeNavigation.Direction.LEFT));
+        assertEquals(HomeNavigation.QUICK_SETTINGS, navigation.move(HomeNavigation.Direction.LEFT));
+        assertEquals(HomeNavigation.QUICK_SETTINGS, navigation.move(HomeNavigation.Direction.UP));
+        assertThrows(IllegalArgumentException.class, () -> navigation.select(HomeNavigation.PROFILE));
+        assertThrows(IllegalArgumentException.class, () -> navigation.select(HomeNavigation.NETWORK));
     }
 
     @Test public void gearReturnsToLastAppAndSurvivesRecreation() {
@@ -31,16 +31,13 @@ public class HomeNavigationTest {
         assertThrows(IllegalArgumentException.class, () -> restored.select(-5));
     }
 
-    @Test public void networkFocusRemembersAppWithoutChangingRowAndSurvivesRecreation() {
-        HomeNavigation navigation = new HomeNavigation();
-        navigation.select(5);
-        navigation.select(HomeNavigation.PROFILE);
-        assertEquals(HomeNavigation.NETWORK, navigation.move(HomeNavigation.Direction.RIGHT));
-        assertEquals(HomeNavigation.NETWORK, navigation.move(HomeNavigation.Direction.UP));
-        HomeNavigation restored = new HomeNavigation();
-        restored.restore(navigation.target(), navigation.lastRow());
-        assertEquals(HomeNavigation.NETWORK, restored.target());
-        assertEquals(5, restored.move(HomeNavigation.Direction.DOWN));
+    @Test public void oldProfileAndNetworkSavedFocusRestoreToGearWithoutLosingLastApp() {
+        for (int legacy : new int[] {HomeNavigation.PROFILE, HomeNavigation.NETWORK}) {
+            HomeNavigation restored = new HomeNavigation();
+            restored.restore(legacy, 5);
+            assertEquals(HomeNavigation.QUICK_SETTINGS, restored.target());
+            assertEquals(5, restored.move(HomeNavigation.Direction.DOWN));
+        }
     }
 
     @Test public void recreationPreservesIdleAndLastRowWithoutPersistingColdFocus() {
@@ -62,7 +59,7 @@ public class HomeNavigationTest {
         assertEquals(6, navigation.move(HomeNavigation.Direction.LEFT));
         assertEquals(4, navigation.move(HomeNavigation.Direction.LEFT));
         assertEquals(2, navigation.move(HomeNavigation.Direction.UP));
-        assertEquals(HomeNavigation.PROFILE, navigation.move(HomeNavigation.Direction.UP));
+        assertEquals(HomeNavigation.QUICK_SETTINGS, navigation.move(HomeNavigation.Direction.UP));
         assertEquals(2, navigation.move(HomeNavigation.Direction.DOWN));
     }
 
@@ -79,7 +76,7 @@ public class HomeNavigationTest {
         assertEquals(5, navigation.move(HomeNavigation.Direction.LEFT));
     }
 
-    @Test public void backClearsSelectionButProfileRemembersRow() {
+    @Test public void backClearsSelectionButGearRemembersRow() {
         HomeNavigation navigation = new HomeNavigation();
         navigation.select(3);
         navigation.clear();
@@ -114,7 +111,7 @@ public class HomeNavigationTest {
         for (int i = 0; i < up.length; i++) {
             navigation.select(i + 4);
             assertEquals(up[i], navigation.move(HomeNavigation.Direction.UP));
-            assertEquals(HomeNavigation.PROFILE, navigation.move(HomeNavigation.Direction.UP));
+            assertEquals(HomeNavigation.QUICK_SETTINGS, navigation.move(HomeNavigation.Direction.UP));
         }
     }
 }

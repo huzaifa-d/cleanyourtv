@@ -18,22 +18,14 @@ final class HomeNavigation {
     void restore(int target, int row) {
         if (row < 0 || row > LAST_ROW) throw new IllegalArgumentException("Invalid row");
         lastRow = row;
-        select(target);
+        select(target == PROFILE || target == NETWORK ? QUICK_SETTINGS : target);
     }
     int move(Direction direction) {
-        if (current == IDLE) current = direction == Direction.UP ? PROFILE
+        if (current == IDLE) current = direction == Direction.UP ? QUICK_SETTINGS
                 : direction == Direction.LEFT ? LAST_ROW : 0;
-        else if (current == PROFILE) {
+        else if (current == QUICK_SETTINGS) {
             if (direction == Direction.DOWN) current = lastRow;
-            else if (direction == Direction.RIGHT) current = NETWORK;
-        } else if (current == NETWORK) {
-            if (direction == Direction.DOWN) current = lastRow;
-            else if (direction == Direction.LEFT) current = PROFILE;
-            else if (direction == Direction.RIGHT) current = QUICK_SETTINGS;
-        } else if (current == QUICK_SETTINGS) {
-            if (direction == Direction.DOWN) current = lastRow;
-            else if (direction == Direction.LEFT) current = NETWORK;
-        } else if (direction == Direction.UP) current = current < 4 ? PROFILE : UP[current - 4];
+        } else if (direction == Direction.UP) current = current < 4 ? QUICK_SETTINGS : UP[current - 4];
         else if (direction == Direction.DOWN) {
             if (current < 4) current = DOWN[current];
         } else if (direction == Direction.LEFT) current = LEFT[current];
@@ -43,7 +35,8 @@ final class HomeNavigation {
     }
     void clear() { current = IDLE; }
     void select(int target) {
-        if (target < NETWORK || target > LAST_ROW) throw new IllegalArgumentException("Invalid target");
+        if (target != QUICK_SETTINGS && target != IDLE && (target < 0 || target > LAST_ROW))
+            throw new IllegalArgumentException("Invalid target");
         current = target;
         if (target >= 0) lastRow = target;
     }

@@ -20,6 +20,26 @@ upstream launcher's restrictions or the shared TV safety rules.
 - Re-read current files before editing and preserve unrelated edits and user
   deletions. Follow the existing helpers, strings and Android Views styling.
 
+## Custom theme and effects
+
+Cherry Blossom is a layered custom Java scene, not a `themes` JSON configuration.
+Read the README's [custom theme](README.md#custom-cherry-theme),
+[petal behaviour](README.md#falling-petals) and
+[code/test map](README.md#code-and-regression-test-map) before changing visuals.
+
+- Preserve the supplied 4K day/night art, unmodified-resolution foreground and
+  six petal textures, blossom shortcuts, upright logos and wine-red drawer.
+  Do not substitute archived Aurora/Blue Bokeh assets or flatten the layers.
+- The default scene changes at 06:00/18:00 TV-local time with a two-second
+  crossfade. Preserve the night Moon's three-second hold, two-second phase
+  transition and Southern orientation.
+- Sixteen independent petals fall over 14-36 seconds with drift, sway, rotation
+  and invisible wrap fades. They draw above rain/Moon but below near foliage
+  and the UI, and are not enabled/disabled by the weather.
+- Petal motion pauses when Home is inactive; custom video retains petals as a
+  sibling overlay. Petal elapsed time is not saved across Activity recreation.
+  Do not confuse it with the separately saved Moon/rain timelines.
+
 ## Behaviour to preserve
 
 - Keep remote directional navigation deterministic, with visible focus, no edge
@@ -30,6 +50,9 @@ upstream launcher's restrictions or the shared TV safety rules.
 - Standby uses the TV's local calendar date. Skipping today suppresses both
   cutoffs for today only, then each resumes on its next eligible date. Preserve
   independent alarm identities, reboot/timezone recovery and no late catch-up.
+  The cutoffs are 8:03 PM Monday-Friday and 8:30 PM every day, including while
+  another app is open. Android 9+, exact-alarm access and the enabled Home helper
+  are required. The old standby/status subpage is no longer in the drawer.
 - Pause decorative animation when Home is hidden or the screen is off; preserve
   recreation state and system-disabled-animation behaviour. Avoid per-frame
   allocations and full-screen software effects.

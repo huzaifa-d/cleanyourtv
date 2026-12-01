@@ -30,7 +30,7 @@
     <string name="app_name">Cherry Launcher</string>
     <string name="daily_standby">Daily standby</string>
     <string name="standby_description">Standby at 8:03 PM Monday-Friday and 8:30 PM every day, using the TV clock, even while another app is open. No warning. Starting after a cutoff never catches it up. Skip today disables both cutoffs for this calendar date and resets tomorrow.</string>
-    <string name="standby_skip_today">Skip today</string>
+    <string name="standby_skip_today">Skip standby today</string>
     <string name="standby_ready">Ready.</string>
     <string name="standby_skipped">Skipped today. Both cutoffs resume on their next eligible dates.</string>
     <string name="standby_weekday_next">8:03 PM, Monday-Friday\nNext: %1$s.</string>
@@ -45,8 +45,8 @@
     <string name="standby_action_failed">Daily standby failed. Check the Cherry Home button accessibility helper.</string>
     <string name="standby_save_failed">Could not save the daily standby setting. The change was not applied.</string>
     <string name="standby_last_failure">Last timer error: %1$s</string>
-    <string name="quick_settings">Quick settings</string>
-    <string name="quick_settings_unavailable">The TV quick-settings panel is unavailable or blocked. Use the remote settings button or System settings.</string>
+    <string name="quick_settings">Cherry settings</string>
+    <string name="startup_volume_failed">Could not set startup media volume to 23. Check the TV audio output and adjust volume with the remote.</string>
     <string name="home_button_setup">Home button setup</string>
     <string name="home_button_service">Cherry Launcher Home button</string>
     <string name="home_button_description">Opens Cherry Launcher when you press Home, optionally opens it after restart or wake, and puts the TV into standby at the scheduled times. Does not read screen content. Turn off other Home-button remappers first.</string>
@@ -59,7 +59,7 @@
     <string name="home_button_instructions">Open Accessibility settings and enable Cherry Launcher Home button. If another helper, such as Key Mapper or Cinematic, already remaps Home, turn off its Home mapping or helper first.\n\nOther buttons and default Home are unchanged. To undo, disable this service in Accessibility. Force-stopping Cherry Launcher also stops its helper; reopen the app and check Accessibility afterwards.\n\nAfter enabling, test the Home button on your real remote.</string>
     <string name="open_accessibility">Open Accessibility settings</string>
     <string name="home_button_failed">Could not open Cherry Launcher. Home was left to Android.</string>
-    <string name="profile_settings">Profile and settings</string>
+    <string name="profile_settings">Profile photo</string>
     <string name="good_morning">Good morning, Maahi</string>
     <string name="good_afternoon">Good afternoon, Maahi</string>
     <string name="good_evening">Good evening, Maahi</string>
