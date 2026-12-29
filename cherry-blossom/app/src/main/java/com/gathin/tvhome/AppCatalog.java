@@ -8,9 +8,12 @@ import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
+import android.media.AudioManager;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.LruCache;
+import android.widget.Toast;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -32,6 +35,7 @@ final class AppCatalog {
         }
     }
     private final Context context;
+    private final YouTubeVolume volume;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService loader = Executors.newSingleThreadExecutor();
     private final LibraryLoads loads = new LibraryLoads();
@@ -41,7 +45,27 @@ final class AppCatalog {
     private volatile boolean closed;
     private volatile int iconGeneration;
 
-    AppCatalog(Context context) { this.context = context.getApplicationContext(); }
+    AppCatalog(Context context) {
+        this(context, systemVolume(context.getApplicationContext()));
+    }
+
+    AppCatalog(Context context, YouTubeVolume volume) {
+        this.context = context.getApplicationContext();
+        this.volume = volume;
+    }
+
+    private static YouTubeVolume systemVolume(Context context) {
+        return new YouTubeVolume(new YouTubeVolume.Output() {
+            private final AudioManager audio = context.getSystemService(AudioManager.class);
+            @Override public boolean fixed() { return audio == null || audio.isVolumeFixed(); }
+            @Override public int maximum() { return audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC); }
+            @Override public int minimum() {
+                return Build.VERSION.SDK_INT >= 28 ? audio.getStreamMinVolume(AudioManager.STREAM_MUSIC) : 0;
+            }
+            @Override public void set(int level) { audio.setStreamVolume(AudioManager.STREAM_MUSIC, level, 0); }
+            @Override public int current() { return audio.getStreamVolume(AudioManager.STREAM_MUSIC); }
+        });
+    }
 
     static <T> void preferFirst(Map<String, T> merged, String self, String pkg, T candidate) {
         if (!self.equals(pkg)) merged.putIfAbsent(pkg, candidate);
@@ -131,6 +155,8 @@ final class AppCatalog {
     }
     boolean launch(Entry entry) {
         try {
+            if (!volume.prepare(entry.packageName))
+                Toast.makeText(context, R.string.youtube_volume_unavailable, Toast.LENGTH_LONG).show();
             context.startActivity(new Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_LAUNCHER).setComponent(entry.component)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

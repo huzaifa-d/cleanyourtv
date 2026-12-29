@@ -23,7 +23,13 @@ Permissions are `ACCESS_NETWORK_STATE` for the connection icon and `INTERNET`
 for the explicitly approved Redmond weather feature in this standalone fork.
 `SCHEDULE_EXACT_ALARM` and `RECEIVE_BOOT_COMPLETED` support the daily standby
 schedule and restore it after reboot.
-`MODIFY_AUDIO_SETTINGS` allows the approved startup media-volume setting.
+`MODIFY_AUDIO_SETTINGS` allows the approved startup media-volume setting and lets
+Cherry set media volume to absolute level 21 immediately
+before opening YouTube or a configured SmartTube client, from either its shortcut or
+All Apps. Other apps leave volume unchanged; Cherry does not restore the previous
+level afterwards. Fixed-volume devices, ranges that exclude 21, and rejected adjustments
+show a warning while still opening the app. External audio-system volume remains
+firmware-dependent and needs a real-TV check.
 There are no location, storage or privileged-settings permissions. The optional
 Home-button service is protected by `BIND_ACCESSIBILITY_SERVICE` and runs only
 after you enable it in the TV's Accessibility settings.
@@ -193,6 +199,12 @@ installed and accessible; otherwise it reports unavailable. This is
 firmware-dependent, not a universal profile-switching API. Cherry never enables
 the stock launcher, changes Google accounts itself or requests extra permissions.
 The Home-screen cog opens this custom drawer, not the native TV quick-settings panel.
+The Home profile photo and network status stay visible but are not selectable or
+clickable. Up from the top app row reaches the separate Home-screen cog; Down
+returns to the remembered app. The cog turns rusted copper-brown on a 60%-black
+circular tint while selected, and returns to white when focus leaves.
+The clock and bilingual welcome have matching
+subtle shadows. Closing the drawer restores cog focus.
 
 Google Home replaces the About/credits tile and attempts the native smart-home
 panel, not the stock Home screen. It requires enabled Google TV and Ambient Mode
@@ -437,6 +449,7 @@ behaviour from old screenshots or another launcher's implementation.
 | Home navigation and settings drawer | `HomeNavigation`, `AuroraSettingsDialog`, `CherryDrawer` | `HomeNavigationTest`, `CherryDrawerTest`, `CherryControlsTest` |
 | Standby deadlines, alarms and skip toggle | `DailyStandby`, `StandbyScheduler`, `StandbyReceiver`, `HomeKeyService`, `AuroraSettingsDialog` | `DailyStandbyTest`, `DailyStandbyMenuTest` |
 | First-Home media volume and lifecycle | `AuroraActivity` | `StartupVolumeTest`, `AuroraLifecycleTest` |
+| YouTube launch media volume | `AppCatalog`, `YouTubeVolume` | `YouTubeVolumeTest`, `AppCatalogLaunchTest` |
 
 The installed application ID is `com.huzaifa.cherry.launcher`. The internal Java
 namespace, activity and preference filename retain their original names.

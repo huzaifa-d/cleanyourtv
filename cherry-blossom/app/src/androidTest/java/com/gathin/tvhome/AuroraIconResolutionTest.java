@@ -43,8 +43,8 @@ public class AuroraIconResolutionTest {
                 layout(home, output[0], output[1]);
                 float scale = output[0] / 960f;
                 ImageView profile = home.findViewById(R.id.profile);
-                assertEquals((int) Math.ceil(17 * scale), bitmap(profile).getWidth());
-                assertEquals((int) Math.ceil(17 * scale), bitmap(profile).getHeight());
+                assertEquals((int) Math.ceil(51 * scale), bitmap(profile).getWidth());
+                assertEquals((int) Math.ceil(51 * scale), bitmap(profile).getHeight());
                 ImageView shark = surfshark(home);
                 assertEquals((int) Math.ceil(shark.getWidth() * 1.17f * scale), bitmap(shark).getWidth());
                 assertEquals((int) Math.ceil(shark.getHeight() * 1.17f * scale), bitmap(shark).getHeight());
@@ -52,8 +52,8 @@ public class AuroraIconResolutionTest {
                     home.setNetworkStatus(status);
                     ImageView network = home.findViewById(R.id.network_status);
                     Bitmap original = bitmap(network);
-                    assertEquals((int) Math.ceil(18 * scale), original.getWidth());
-                    assertEquals((int) Math.ceil(18 * scale), original.getHeight());
+                    assertEquals((int) Math.ceil(20 * scale), original.getWidth());
+                    assertEquals((int) Math.ceil(20 * scale), original.getHeight());
                     home.setNetworkStatus(status);
                     layout(home, output[0], output[1]);
                     assertSame("Unchanged status/layout must not allocate another bitmap",

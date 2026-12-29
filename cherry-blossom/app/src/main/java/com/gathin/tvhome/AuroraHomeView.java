@@ -96,7 +96,7 @@ final class AuroraHomeView extends FrameLayout {
         profile.setId(R.id.profile);
         profile.setImageResource(R.drawable.aurora_profile);
         profile.setPadding(6, 6, 6, 6);
-        profile.setContentDescription(context.getString(R.string.profile_settings));
+        profile.setContentDescription(context.getString(R.string.profile_photo));
         profile.setFocusable(false);
         profile.setClickable(false);
         profile.setBackground(frame(false, true));
@@ -105,12 +105,13 @@ final class AuroraHomeView extends FrameLayout {
         greeting.setId(R.id.greeting);
         greeting.setSingleLine(true);
         greeting.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        greeting.setShadowLayer(3f, 0f, 1f, 0xCC000000);
+        greeting.setShadowLayer(3f, 0f, 1f, 0xBB000000);
         composition.addView(greeting, position(450, 64, 110, 18));
         clock = text(17.3f);
         clock.setId(R.id.clock);
         clock.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         clock.setFontFeatureSettings("tnum");
+        clock.setShadowLayer(3f, 0f, 1f, 0xBB000000);
         composition.addView(clock, position(160, 32, 662, 34));
         network = new OutputResolutionIconView(context);
         network.setId(R.id.network_status);
@@ -129,7 +130,11 @@ final class AuroraHomeView extends FrameLayout {
         settings.setFocusableInTouchMode(true);
         settings.setOnClickListener(v -> selected.accept(HomeNavigation.QUICK_SETTINGS));
         settings.setOnFocusChangeListener((v, focused) -> {
-            settings.setBackground(frame(focused, true));
+            GradientDrawable backing = frame(false, true);
+            if (focused) backing.setColor(0x99000000);
+            settings.setBackground(backing);
+            settings.setImageResource(focused
+                    ? R.drawable.cherry_settings_selected : R.drawable.cherry_settings);
             if (focused) navigation.select(HomeNavigation.QUICK_SETTINGS);
         });
         settings.setBackground(frame(false, true));

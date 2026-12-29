@@ -59,7 +59,7 @@
     <string name="home_button_instructions">Open Accessibility settings and enable Cherry Launcher Home button. If another helper, such as Key Mapper or Cinematic, already remaps Home, turn off its Home mapping or helper first.\n\nOther buttons and default Home are unchanged. To undo, disable this service in Accessibility. Force-stopping Cherry Launcher also stops its helper; reopen the app and check Accessibility afterwards.\n\nAfter enabling, test the Home button on your real remote.</string>
     <string name="open_accessibility">Open Accessibility settings</string>
     <string name="home_button_failed">Could not open Cherry Launcher. Home was left to Android.</string>
-    <string name="profile_settings">Profile photo</string>
+    <string name="profile_photo">Profile photo</string>
     <string name="good_morning">Good morning, Maahi</string>
     <string name="good_afternoon">Good afternoon, Maahi</string>
     <string name="good_evening">Good evening, Maahi</string>
@@ -68,6 +68,7 @@
     <string name="good_evening_urdu">شام بخیر، ماہی</string>
     <string name="all_apps">All Apps</string>
     <string name="cannot_open">Could not open %1$s</string>
+    <string name="youtube_volume_unavailable">Could not set media volume to 21. Check the TV or audio-system volume.</string>
     <string name="not_installed">%1$s is not installed</string>
     <string name="video_failed">Could not play the background. Using the still wallpaper; choose another video in settings.</string>
     <string name="custom_profile_failed">Could not load profile.jpg. Using the default profile icon.</string>
