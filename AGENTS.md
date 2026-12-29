@@ -8,9 +8,9 @@ this file repeats their rules in the form an agent needs, and links to them for 
 
 ### Cherry Launcher fork
 
-Cherry Launcher lives in `native-aurora`, separately from the upstream `launcher`.
-For Cherry development or updates, first read [native-aurora/AGENTS.md](native-aurora/AGENTS.md)
-and [native-aurora/README.md](native-aurora/README.md). The upstream launcher-specific
+Cherry Launcher lives in `cherry-blossom`, separately from the upstream `launcher`.
+For Cherry development or updates, first read [cherry-blossom/AGENTS.md](cherry-blossom/AGENTS.md)
+and [cherry-blossom/README.md](cherry-blossom/README.md). The upstream launcher-specific
 architecture, feature restrictions, build commands and APK size gate below describe
 `launcher`, not Cherry's existing standalone implementation. Shared TV safety and
 privacy rules still apply; this distinction does not authorize new exceptions.

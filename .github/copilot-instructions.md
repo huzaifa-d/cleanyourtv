@@ -2,15 +2,16 @@
 
 Read [AGENTS.md](../AGENTS.md) for shared repository and TV safety rules.
 For Cherry Launcher requests, also read
-[native-aurora/AGENTS.md](../native-aurora/AGENTS.md) and
-[native-aurora/README.md](../native-aurora/README.md) before making changes.
+[cherry-blossom/AGENTS.md](../cherry-blossom/AGENTS.md) and
+[cherry-blossom/README.md](../cherry-blossom/README.md) before making changes.
 
-Cherry Launcher is the standalone `native-aurora` module, not the upstream
+Cherry Launcher is the standalone `cherry-blossom` module, not the upstream
 `launcher` module. Keep changes in the requested module and preserve existing
 uncommitted edits. Do not copy upstream build commands or size limits onto Cherry.
 
-Preserve Cherry's current Home and drawer layout: NordVPN replaces the former
-All Apps blossom; All Apps replaces HDMI / Inputs in the options drawer.
+Preserve Cherry's current Home and drawer layout: Surfshark occupies the
+rightmost lower blossom; Tailscale stays installed without a Home blossom.
+All Apps replaces HDMI / Inputs in the options drawer.
 See the module guidance for navigation, Back behaviour and compact switch geometry.
 
 Treat editing, installing on a TV, launching an app, changing Home/accessibility

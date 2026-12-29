@@ -1,6 +1,6 @@
 ## Aurora Native fork
 
-This independent fork adds [Aurora Native](native-aurora/README.md): a minimal
+This independent fork adds [Aurora Native](cherry-blossom/README.md): a minimal
 Java / Android Views home with monochrome shortcuts, colour on focus, looping
 MP4 backgrounds, adjustable speed (default 0.5x) and an optional RAM counter.
 Get its sideload APK from [this fork's releases](https://github.com/huzaifa-d/cleanyourtv/releases).
@@ -8,7 +8,7 @@ It installs alongside the original launcher without running cleanup or changing
 default Home. Sony hardware compatibility and memory savings remain unverified.
 
 The original `launcher/`, cleanup tools and upstream MIT licence are unchanged;
-the imported Aurora module retains its own [GPLv3 licence](native-aurora/LICENSE).
+the imported Aurora module retains its own [GPLv3 licence](cherry-blossom/LICENSE).
 The README below describes the upstream project, not Aurora.
 
 ---
